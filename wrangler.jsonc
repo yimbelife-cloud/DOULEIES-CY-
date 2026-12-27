@@ -1,0 +1,10 @@
+{
+  // DOULEIES CY - static site served by Cloudflare Workers Static Assets.
+  // Name must stay lively-hat-a424 so the existing live URL does not change.
+  "name": "lively-hat-a424",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "single-page-application"
+  }
+}
