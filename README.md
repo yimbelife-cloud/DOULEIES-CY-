@@ -11,7 +11,8 @@ Recruitment agency for Cyprus — connecting job seekers from around the world w
 
 ## Files
 
-- `index.html` — the whole site (single file, hash routing)
+- `index.html` — the whole site in English (single file, hash routing)
+- `el.html` — the whole site in Greek (Ελληνικά), same forms/endpoints; language switcher EN | ΕΛ in the header
 - `og-image.svg` — social share image
 - `robots.txt`, `sitemap.xml` — search-engine files, served from the site root
 - `wrangler.jsonc`, `.assetsignore` — Cloudflare deployment config (not served)
