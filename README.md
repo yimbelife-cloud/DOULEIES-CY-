@@ -70,3 +70,5 @@ Both success screens (candidate apply + company hire) show a gold attention card
 
 ### Openings editor flow: tap template → straight to details (2026-12-29)
 In the staff Openings editor, tapping a quick-template chip (or typing an exact title, or Apply template) fills the details, marks the chip selected, **collapses the template grid** into a compact "Template: X — Change template" bar, smooth-scrolls directly to the filled **Details** section and focuses the first field still needed (district, else salary, else description) — no scrolling up and down through all templates. "Change template" re-expands the grid. The editor is organized into anchored sections (Details / Description / Requirements & perks / Publish) with a sticky mini action bar (Save draft / Save & publish) always reachable. Post-as-opening from a company request opens the editor already landed at Details with the grid collapsed.
+
+Marquee animation fix: sector pills scroll smoothly with translate3d, exact -50% loop (margin instead of flex gap), -webkit- mask prefix for iOS Safari, no shadows on moving pills, pause on hover/touch, static wrap under prefers-reduced-motion.

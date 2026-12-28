@@ -1108,6 +1108,26 @@ header.top .brand:focus-visible,header.top nav.main a:focus-visible,header.top .
 }
 @media(prefers-reduced-motion:reduce){[data-page="jobs"] .jobhero h1::after{animation:none}}
 </style>
+<style>
+/* ===== Marquee fix: smooth, no shake/flicker (iOS Safari safe) =====
+   Root causes fixed: mask-image without -webkit- prefix repainting the
+   animated track, flex gap making the -50% loop point inexact (jump),
+   and box-shadows on moving pills forcing repaint every frame. */
+.marquee{overflow:hidden;padding:8px 0;margin-top:16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marquee .track{display:flex;gap:0;width:max-content;will-change:transform;transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden;animation:marqScroll 38s linear infinite}
+.marquee .track span{flex:0 0 auto;margin-right:10px;box-shadow:none;line-height:1.35}
+@keyframes marqScroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.marquee:hover .track,.marquee:focus-within .track,.marquee:active .track{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .marquee{-webkit-mask-image:none;mask-image:none}
+  .marquee .track{animation:none!important;flex-wrap:wrap;width:auto;will-change:auto}
+  .marquee .track span{margin-bottom:10px}
+}
+/* Jobs headline underline: transform instead of width (no layout animation) */
+[data-page="jobs"] .jobhero h1::after{transform-origin:left center;animation:jobunderlineX 2.4s ease-in-out infinite alternate}
+@keyframes jobunderlineX{from{transform:scaleX(.7)}to{transform:scaleX(1.28)}}
+@media (prefers-reduced-motion:reduce){[data-page="jobs"] .jobhero h1::after{animation:none!important}}
+</style>
 </head>
 
 <body>
@@ -2120,7 +2140,8 @@ function buildMarquee(){
   const t = $("#marq");
   if (t.childElementCount) return;
   const items = SECTORS.slice(0,11).map(s => `<span>${esc(s)}</span>`).join("");
-  t.innerHTML = items + items;
+  const dup = SECTORS.slice(0,11).map(s => `<span aria-hidden="true">${esc(s)}</span>`).join("");
+  t.innerHTML = items + dup;
 }
 
 /* ---------- How it works tabs ---------- */
