@@ -6,8 +6,11 @@
 // Then set CONFIG.companyProfileEndpoint in index.html to:
 //   https://<project-ref>.supabase.co/functions/v1/company-profile
 // Add rate limiting (e.g. Cloudflare / Supabase gateway) before public launch.
-// Returns ONLY whitelisted company/request fields — never candidate personal
-// data, fees, billing or internal notes.
+// Returns ONLY whitelisted company/request fields plus the company's own
+// payment schedule (amounts/due triggers/paid dates) — never candidate
+// personal data or internal notes. Milestone state is read from the
+// structured [[DCY-MILESTONES:{...}]] marker in request_billing.private_note;
+// the note text itself is never returned.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -82,11 +85,36 @@ Deno.serve(async (req) => {
     .select("status,reply_to_company,candidates_presented")
     .eq("request_id", request.id).maybeSingle();
 
+  // Payment schedule (approved pricing: 50% on candidate approval, 50% on
+  // arrival in Cyprus / first month salary). Whitelisted fields only.
+  let payment = null;
+  const { data: bill } = await db.from("request_billing")
+    .select("fee_model,fee_value,hires,private_note")
+    .eq("request_id", request.id).maybeSingle();
+  if (bill) {
+    const m = String(bill.private_note || "").match(/\[\[DCY-MILESTONES:(\{.*?\})\]\]/s);
+    if (m) {
+      try {
+        const ms = JSON.parse(m[1]);
+        const hires = Number(bill.hires) || 1;
+        const total = bill.fee_model === "fixed"
+          ? Math.round((Number(bill.fee_value) || 0) * hires) : 0;
+        if (total > 0) {
+          const m1 = Math.round(total / 2);
+          payment = { total, m1, m2: total - m1,
+            m1Due: ms.m1Due || "", m1Paid: ms.m1Paid || "",
+            m2Due: ms.m2Due || "", m2Paid: ms.m2Paid || "" };
+        }
+      } catch { payment = null; }
+    }
+  }
+
   return json({
     company: String(request.company_name || companyName || ""),
     reference,
     stage: STATUS[String(adm?.status || "new")] || "new",
     messages: parseTimeline(adm?.reply_to_company ?? null),
+    payment,
     summary: {
       title: request.title || "",
       openings: request.openings ?? "",
