@@ -492,6 +492,80 @@ section .eyebrow:not(.hero .eyebrow){background:linear-gradient(120deg,#e6f6f3,#
 @media (max-width:560px){.hero .eyebrow,section .eyebrow{font-size:.76rem;letter-spacing:.14em;padding:10px 16px 10px 14px;gap:8px;line-height:1.5}}
 @media (prefers-reduced-motion:reduce){.eyebrow,.eyebrow::before,.eyebrow::after{animation:none!important}}
 </style>
+<style>
+/* ===== Responsive adaptability layer — phones / tablets / laptops / desktop ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh}
+.wrap{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+button,a,input,select,textarea,summary{-webkit-tap-highlight-color:transparent}
+button,a,summary{touch-action:manipulation}
+a{overflow-wrap:anywhere}
+.brand a,.brand{overflow-wrap:normal}
+img{height:auto}
+input,select,textarea{max-width:100%}
+.tabs{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar,.chipsrow::-webkit-scrollbar,.agtabs::-webkit-scrollbar{display:none}
+.chipsrow,.agtabs,.table-wrap{-webkit-overflow-scrolling:touch;max-width:100%}
+.xcap{-webkit-backdrop-filter:blur(6px)}
+details summary{min-height:40px}
+footer.site a{padding:7px 0}
+.btn.small{min-height:38px}
+/* Labé panel + dialogs: dynamic viewport (iOS Safari toolbars / keyboard) */
+.labe-panel{height:min(640px,calc(100dvh - 140px))}
+.dlg{max-height:88dvh}
+.dlg .in{max-height:88dvh}
+@media (max-width:600px){
+  .labe-panel{height:84dvh;max-height:calc(100dvh - env(safe-area-inset-top,0px))}
+  .labe-form{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .tip{left:14px;right:74px;max-width:none}
+}
+/* FABs respect notch safe areas (landscape phones) */
+.wa-fab{left:calc(16px + env(safe-area-inset-left,0px))}
+.labe-fab{right:calc(16px + env(safe-area-inset-right,0px))}
+@media (max-width:700px){
+  .wa-fab{left:calc(14px + env(safe-area-inset-left,0px))}
+  .labe-fab{right:calc(14px + env(safe-area-inset-right,0px))}
+}
+/* Tablet / small laptop: full nav without crowding (861–1100px) */
+@media (max-width:1100px){#openAppTop{display:none!important}}
+@media (min-width:861px) and (max-width:1100px){
+  .bar{gap:8px}
+  nav.main a{padding:8px 8px;font-size:.93rem}
+  .brand{font-size:1rem;gap:8px}
+  .brand svg{width:32px;height:32px}
+  .langgroup button{padding:6px 8px;font-size:.7rem}
+}
+/* Small phones down to 320px: brand + EN|ΕΛ|FR + icons all fit */
+@media (max-width:560px){.langgroup button{min-height:32px}}
+@media (max-width:380px){
+  .bar{gap:4px}
+  .brand{font-size:.8rem;gap:5px}
+  .brand svg{width:24px;height:24px}
+  .iconbtn{width:30px;height:30px}
+  .langgroup button{font-size:.6rem;min-height:30px;padding:3px 3px}
+  .hero{padding:24px 16px}
+  :root:not([data-theme="dark"]) .page>.section{padding:20px 16px}
+  .card{padding:18px}
+  .section{margin-top:40px}
+}
+/* Landscape phones / short screens */
+@media (max-height:500px){
+  .hero{padding-top:24px;padding-bottom:24px;margin-top:16px}
+  .section{margin-top:36px}
+  .drop.open{max-height:calc(100dvh - 64px);overflow-y:auto}
+  .labe-panel{height:calc(100dvh - 84px)}
+}
+/* Touch devices: no sticky hover lift */
+@media (hover:none){
+  .card:hover,.step:hover,.btn:hover,.iconbtn:hover,nav.main a:hover,footer.site a:hover{transform:none}
+}
+/* Print: clean page, no floating chrome */
+@media print{
+  header.top,.wa-fab,.labe-fab,.labe-panel,.tip,.toast,.marquee{display:none!important}
+  body{background:#fff}
+  .hero,.band{box-shadow:none}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
