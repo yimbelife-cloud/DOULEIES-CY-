@@ -144,9 +144,9 @@ footer.site h4{color:#fff;margin:0 0 8px;font-size:.95rem}
 .legalline{font-size:.8rem;opacity:.75;margin-top:24px;border-top:1px solid rgba(255,255,255,.12);padding-top:16px}
 .co{margin-top:16px;font-size:.85rem;opacity:.8}
 /* Labé */
-.labe-fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(145deg,var(--teal),var(--aqua));box-shadow:0 10px 26px rgba(14,124,134,.45);cursor:pointer;z-index:60;display:grid;place-items:center}
-.labe-fab svg{width:36px;height:36px}
-.labe-fab::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--aqua);opacity:.6;animation:ping 2.4s ease-out infinite}
+.labe-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(145deg,var(--teal),var(--aqua));box-shadow:0 10px 26px rgba(14,124,134,.45);cursor:pointer;z-index:60;display:grid;place-items:center}
+.labe-fab svg{width:27px;height:27px}
+.labe-fab::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--aqua);opacity:.6;animation:ping 2.4s ease-out infinite}
 @keyframes ping{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.35);opacity:0}}
 .dot{position:absolute;right:4px;top:4px;width:12px;height:12px;border-radius:50%;background:#3ad39a;border:2px solid #fff}
 .tip{position:fixed;right:90px;bottom:calc(34px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);z-index:60;max-width:240px;font-weight:600;font-size:.9rem}
@@ -467,15 +467,15 @@ html[lang="el"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans
 .hero .scene{display:none}
 .imgnote{margin:14px 0 0;font-size:.78rem;opacity:.75}
 /* WhatsApp contact — floating button bottom-left (Labé FAB is bottom-right) */
-.wa-fab{position:fixed;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 26px rgba(37,211,102,.45);z-index:60;transition:transform .2s,box-shadow .2s}
-.wa-fab svg{width:30px;height:30px}
-.wa-fab::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #25D366;opacity:.55;animation:ping 2.4s ease-out infinite;pointer-events:none}
+.wa-fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 26px rgba(37,211,102,.45);z-index:60;transition:transform .2s,box-shadow .2s}
+.wa-fab svg{width:23px;height:23px}
+.wa-fab::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #25D366;opacity:.55;animation:ping 2.4s ease-out infinite;pointer-events:none}
 .wa-fab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 14px 32px rgba(37,211,102,.55)}
 .wa-btn{display:inline-flex;align-items:center;gap:10px;background:#25D366;color:#fff;font-weight:800;text-decoration:none;padding:13px 20px;border-radius:99px;box-shadow:0 10px 24px rgba(37,211,102,.38);transition:transform .2s,box-shadow .2s}
 .wa-btn svg{width:22px;height:22px;flex:none}
 .wa-btn:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(37,211,102,.48);color:#fff}
 .wa-card{margin-top:16px;border:2px solid rgba(37,211,102,.55)}
-@media (max-width:700px){.wa-fab{left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:52px;height:52px}.wa-fab svg{width:28px;height:28px}}
+@media (max-width:700px){.wa-fab{left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:42px;height:42px}.wa-fab svg{width:22px;height:22px}.labe-fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:44px;height:44px}.labe-fab svg{width:26px;height:26px}}
 @media (max-width:700px){.xfig{border-radius:20px}.xfig.hero-img img{aspect-ratio:16/11}.xfig.wide img{aspect-ratio:16/10}.xcap{left:10px;bottom:10px;font-size:.78rem;padding:7px 11px}}
 </style>
 </head>
