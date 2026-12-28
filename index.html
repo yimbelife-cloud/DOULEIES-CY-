@@ -564,6 +564,11 @@ footer.site h4{color:#fff;margin:0 0 8px;font-size:.95rem}
       <button type="button" class="btn btn-ghost" id="applyAgain">Send another profile</button>
     </div>
 
+    <div class="card" aria-label="Profile progress" style="margin-bottom:16px">
+      <p style="margin:0 0 8px;font-weight:700">Only 4 required fields — everything else is optional and helps us match you faster.</p>
+      <div style="height:10px;border-radius:999px;background:var(--soft);overflow:hidden"><div id="applyProgressBar" style="height:100%;width:0%;background:var(--teal);transition:width .3s"></div></div>
+      <p class="hint" id="applyProgressText" style="margin:8px 0 0">0 of 4 required fields done</p>
+    </div>
     <form id="applyForm" novalidate>
       <fieldset class="card">
         <legend>1. About you</legend>
@@ -572,9 +577,6 @@ footer.site h4{color:#fff;margin:0 0 8px;font-size:.95rem}
           <label>Email * <input id="s_email" type="email" autocomplete="email"></label>
           <label>Phone with country code * <input id="s_phone" type="tel" autocomplete="tel" placeholder="+30 …"></label>
           <label>Date of birth <input id="s_dob" type="date"> <span class="hint" id="s_age"></span></label>
-          <label>Sex <select id="s_sex"></select></label>
-          <label>Gender <select id="s_gender"></select></label>
-          <label>Marital status <select id="s_marital"></select></label>
           <label>Nationality <input id="s_nat" list="s_countries"></label>
           <label>Country where I live now * <input id="s_country" list="s_countries"></label>
           <label>City <input id="s_city"></label>
@@ -614,7 +616,6 @@ footer.site h4{color:#fff;margin:0 0 8px;font-size:.95rem}
           <label>Languages and level <input id="s_lang" placeholder="e.g. English (good), Greek (basic)"></label>
           <label class="wide">LinkedIn or portfolio link <input id="s_link" type="url" placeholder="https://"></label>
           <label class="wide">Skills <textarea id="s_skills" style="min-height:90px"></textarea></label>
-          <label class="wide">Hobbies <input id="s_hobbies"></label>
           <label class="wide">Why Cyprus? <textarea id="s_why" style="min-height:90px"></textarea></label>
         </div>
       </fieldset>
@@ -623,7 +624,7 @@ footer.site h4{color:#fff;margin:0 0 8px;font-size:.95rem}
         <legend>5. Documents and CV</legend>
         <p style="margin:0 0 8px;font-weight:700">Documents I have ready</p>
         <div class="checks" id="s_docs"></div>
-        <label style="margin-top:16px">CV (optional: PDF, DOC or DOCX, up to 1 MB) <input id="s_cv" type="file" accept=".pdf,.doc,.docx"></label>
+        <label style="margin-top:16px">CV (optional: PDF, DOC or DOCX, up to 5 MB) <input id="s_cv" type="file" accept=".pdf,.doc,.docx"></label>
       </fieldset>
 
       <fieldset class="card">
@@ -2127,13 +2128,19 @@ const SEX_OPTS = ["","Male","Female","Prefer not to say"], GENDER_OPTS = ["","Ma
 const MARITAL_OPTS = ["","Single","Married","Partnered","Other"], PERMIT_OPTS = ["","EU or EEA citizen","Cyprus resident","I need a work permit and visa","Not sure yet"];
 const MOVING_OPTS = ["","Alone","With partner","With family"], YESNO_OPTS = ["","Yes","No"], DISTRICT_OPTS = ["","Nicosia","Limassol","Larnaca","Paphos","Famagusta","Anywhere"];
 function buildApplyForm(){
-  if (!$("#s_sex") || $("#s_sex").childElementCount) return;
-  [["s_sex",SEX_OPTS],["s_gender",GENDER_OPTS],["s_marital",MARITAL_OPTS],["s_district",DISTRICT_OPTS],["s_permit",PERMIT_OPTS],["s_moving",MOVING_OPTS],
+  if (!$("#s_district") || $("#s_district").childElementCount) return;
+  [["s_district",DISTRICT_OPTS],["s_permit",PERMIT_OPTS],["s_moving",MOVING_OPTS],
    ["s_housing",YESNO_OPTS],["s_drv",YESNO_OPTS],["s_edu",EDU],["s_exp",EXP]].forEach(([id, items]) => fillSelect(id, items, false));
   $("#s_countries").innerHTML = COUNTRIES.map(c => `<option value="${esc(c)}">`).join("");
   const box = (id, name, items) => { $("#" + id).innerHTML = items.map(x => `<label class="chk"><input type="checkbox" name="${name}" value="${esc(x)}"><span>${esc(x)}</span></label>`).join(""); };
   box("s_sectors", "ssector", SECTORS); box("s_docs", "sdoc", DOCS);
   $("#s_dob").max = new Date().toISOString().slice(0, 10);
+  const req = ["s_name","s_email","s_phone","s_country"];
+  const upd = () => { const done = req.filter(id => ($("#" + id).value || "").trim()).length;
+    const bar = $("#applyProgressBar"), txt = $("#applyProgressText");
+    if (bar) bar.style.width = (done / req.length * 100) + "%";
+    if (txt) txt.textContent = done + " of " + req.length + " required fields done" + (done === req.length ? " — you can send your profile" : ""); };
+  req.forEach(id => $("#" + id).addEventListener("input", upd)); upd();
 }
 function fileToBase64(file){
   return new Promise((resolve, reject) => {
@@ -2157,16 +2164,16 @@ async function submitApply(e){
   const file = $("#s_cv").files && $("#s_cv").files[0];
   if (file){
     if (!/\.(pdf|docx?)$/i.test(file.name)) return fail("The CV must be a PDF, DOC or DOCX file.", "s_cv");
-    if (file.size > 1024 * 1024) return fail("The CV must be 1 MB or smaller.", "s_cv");
+    if (file.size > 5 * 1024 * 1024) return fail("The CV must be 5 MB or smaller.", "s_cv");
     try{ cv = {name: file.name, data: await fileToBase64(file)}; }catch{ return fail("The CV file could not be read. Please choose it again.", "s_cv"); }
   }
   const payload = {
-    name: v("s_name"), email: v("s_email"), phone: v("s_phone"), date_of_birth: v("s_dob"), sex: v("s_sex"), gender: v("s_gender"), marital_status: v("s_marital"),
+    name: v("s_name"), email: v("s_email"), phone: v("s_phone"), date_of_birth: v("s_dob"), sex: "", gender: "", marital_status: "",
     nationality: v("s_nat"), country_now: v("s_country"), city: v("s_city"), sectors: $$('input[name="ssector"]:checked').map(x => x.value),
     preferred_district: v("s_district"), expected_salary: v("s_salary"), permit_status: v("s_permit"), passport_valid_until: v("s_passport"),
     available_from: v("s_available"), moving_with: v("s_moving"), needs_housing: v("s_housing"), driving_licence: v("s_drv"), education: v("s_edu"),
     field_of_study: v("s_field"), profession: v("s_prof"), experience: v("s_exp"), languages: v("s_lang"), skills: v("s_skills"), link: v("s_link"),
-    hobbies: v("s_hobbies"), why_cyprus: v("s_why"), docs_ready: $$('input[name="sdoc"]:checked').map(x => x.value), consent: true, hp: $("#s_hp").value, cv
+    hobbies: "", why_cyprus: v("s_why"), docs_ready: $$('input[name="sdoc"]:checked').map(x => x.value), consent: true, hp: $("#s_hp").value, cv
   };
   const btn = $("#applySend"); btn.disabled = true; btn.textContent = "Sending…";
   try{
