@@ -1204,7 +1204,7 @@ const CONFIG = {
   labeEndpoint: "https://lubnmuaxpfptefjgntxu.supabase.co/functions/v1/labe",  // Labé Edge Function (deployed)
   supabaseUrl: "https://lubnmuaxpfptefjgntxu.supabase.co",  // project URL
   supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1Ym5tdWF4cGZwdGVmamdudHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTM3OTYsImV4cCI6MjExMTgyOTc5Nn0.5TIPtRU9Og4zcnOyrIir9I_zxuYEw1ZoSoahH_3Ugpg",  // public anon key: safe to publish
-  candidateProfileEndpoint: "", // candidate profile inbox: set to the deployed Supabase Edge Function URL (see supabase/functions/candidate-profile in the repo). It verifies reference + email server-side and returns stage + message timeline. Empty = profile page shows how to contact us; stage messages are still posted to the profile timeline in the database.
+  candidateProfileEndpoint: "https://lubnmuaxpfptefjgntxu.supabase.co/functions/v1/candidate-profile", // candidate profile inbox: set to the deployed Supabase Edge Function URL (see supabase/functions/candidate-profile in the repo). It verifies reference + email server-side and returns stage + message timeline. Empty = profile page shows how to contact us; stage messages are still posted to the profile timeline in the database.
   messagingEndpoint: "", // TRUE silent sending later: set to a backend URL (e.g. Supabase Edge Function) that sends via WhatsApp Business Platform API / email service (Resend). Stage changes then POST {channel,to,name,stage,language,message,reference}. Empty = one-tap WhatsApp/email send sheet in the agency console. Never put API keys here.
   legalReviewed: false, // set to true only after a lawyer has reviewed the legal pages
   updated: "2026-12-03"
