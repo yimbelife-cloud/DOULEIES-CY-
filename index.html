@@ -761,7 +761,112 @@ section[data-page="profile"]:has(#pfResult .dash) .dash-page>h1,section[data-pag
 .dash-iv-badge{display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:99px;background:rgba(242,169,59,.22);color:var(--ink);font-size:.78rem;font-weight:900}
 .dash-iv-badge.ok{background:rgba(14,124,91,.16)}
 </style>
+<style>
+/* ===== Header controls redesign — one matched set, bigger, nothing touching =====
+   Width math (inner = viewport - 32px phones / - 40px larger; header wrap max 1240px):
+   320: two rows. Row1 brand ~150 + lock 44 + burger 44 + gaps 20 = 258 of 288.
+        Row2 lang pill 126 (3x40 segments) + gap 10 + login 152 = 288. Theme in menu.
+   360: row2 lang 132 (3x42) + gap 10 + login up to 186 = 328. Theme+lock+burger row1.
+   390: row2 lang 132 + gap 10 + login up to 216 = 358.
+   430: row2 lang 138 (3x44) + gap 10 + login capped 240 = 388 of 398.
+   600: one row brand ~158 + lang 132 + login <=150 (FR) + lock 44 + burger 44 + gaps 50 = 578 of 560.. use 42px segments/login cap -> fits from 600 with theme in menu.
+   700: + theme 44 + gap 10 = ~632 of 660.
+   768: same set = ~632 of 728, comfortable.
+   861-1100: two rows (brand+controls / nav+CTA) so full nav never crowds controls.
+   1024: row1 ~632 of 984; row2 nav ~470 + CTA ~150 centered/right.
+   >1100: one row brand ~172 + nav <=470 (FR) + lang 132 + login <=150 + lock/theme 44+44 + gaps 60 = 1072; inner at 1101 = 1061.. nav padding tightened 1101-1279.
+   >=1320: + Request staff CTA ~150 inside 1240 wrap. */
+header.top{--hc-h:44px;--hc-line:color-mix(in srgb,var(--teal) 42%,var(--gold));--hc-bg:linear-gradient(180deg,#ffffff,#fff6e0);--hc-shadow:0 6px 16px rgba(8,84,94,.14),inset 0 1px 0 rgba(255,255,255,.85)}
+:root[data-theme="dark"] header.top{--hc-line:color-mix(in srgb,var(--teal) 55%,transparent);--hc-bg:linear-gradient(180deg,#17405c,#123349);--hc-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+header.top .wrap.bar{width:min(1240px,100% - 32px)}
+header.top .bar{display:flex;align-items:center;gap:10px;min-height:74px;padding:10px 0;box-sizing:border-box}
+header.top .brand{display:flex;align-items:center;gap:10px;font-size:1.18rem;font-weight:850;letter-spacing:-.01em;line-height:1;white-space:nowrap;flex:none}
+header.top .brand svg{width:38px;height:38px;flex:none}
+header.top .brand span{color:var(--gold)}
+header.top nav.main{gap:2px;align-items:center}
+header.top nav.main a{min-height:var(--hc-h);padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;font-weight:650;white-space:nowrap}
+header.top .langgroup,.drop .langgroup,.langgroup.footer{display:inline-flex;flex:none;align-items:stretch;gap:2px;height:var(--hc-h);padding:3px;box-sizing:border-box;border:1.5px solid var(--hc-line);border-radius:999px;background:var(--hc-bg);box-shadow:var(--hc-shadow);overflow:visible}
+header.top .langgroup button,.drop .langgroup button,.langgroup.footer button{width:42px;height:35px;min-height:0;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:.8rem;font-weight:850;letter-spacing:.02em;display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+header.top .langgroup button:hover,.drop .langgroup button:hover,.langgroup.footer button:hover{background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
+header.top .langgroup button[aria-pressed="true"],.drop .langgroup button[aria-pressed="true"],.langgroup.footer button[aria-pressed="true"]{background:linear-gradient(135deg,#0b6e79,#1493a4 60%,#2bb3a3);color:#fff;box-shadow:0 4px 10px rgba(11,110,121,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+header.top .loginbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;height:var(--hc-h);min-height:var(--hc-h);padding:0 18px;box-sizing:border-box;border:1.5px solid var(--hc-line);border-radius:999px;background:var(--hc-bg);color:var(--teal);font:inherit;font-size:.95rem;font-weight:850;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:var(--hc-shadow);transition:transform .18s,box-shadow .2s,background .2s,color .2s}
+header.top .loginbtn svg{width:18px;height:18px;flex:none}
+header.top .loginbtn:hover{background:linear-gradient(135deg,#0b6e79,#1493a4);color:#fff;transform:translateY(-1px);box-shadow:0 10px 22px rgba(11,110,121,.32)}
+header.top .loginbtn:active{transform:scale(.98)}
+header.top .iconbtn{width:var(--hc-h);height:var(--hc-h);flex:none;border:1.5px solid var(--hc-line);border-radius:50%;background:var(--hc-bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--hc-shadow);transition:transform .18s,box-shadow .2s,border-color .2s,color .2s}
+header.top .iconbtn svg{width:19px;height:19px}
+header.top .iconbtn:hover{transform:translateY(-1px);color:var(--teal);border-color:var(--teal)}
+header.top .iconbtn:active{transform:scale(.96)}
+header.top #openAppTop{height:var(--hc-h)!important;min-height:var(--hc-h)!important;padding:0 18px!important;align-items:center;border-radius:999px;white-space:nowrap}
+header.top .brand:focus-visible,header.top nav.main a:focus-visible,header.top .langgroup button:focus-visible,header.top .loginbtn:focus-visible,header.top .iconbtn:focus-visible,header.top #openAppTop:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (max-width:1319px){header.top #openAppTop{display:none!important}}
+@media (min-width:1320px){header.top #openAppTop{display:inline-flex!important}}
+@media (min-width:1101px) and (max-width:1279px){header.top .bar{gap:8px}header.top .brand{font-size:1.05rem;gap:8px}header.top .brand svg{width:34px;height:34px}header.top nav.main a{padding:0 8px;font-size:.92rem}header.top .langgroup button{width:40px}header.top .loginbtn{padding:0 14px;font-size:.92rem}}
+/* Tablet / small laptop: brand + controls row, nav + CTA row — nothing crowds */
+@media (min-width:861px) and (max-width:1100px){
+  header.top .bar{display:grid;grid-template-columns:auto 1fr auto auto auto auto;grid-template-areas:"brand brand lang login lock theme" "nav nav nav nav nav cta";column-gap:10px;row-gap:8px;min-height:0;padding:12px 0}
+  header.top .brand{grid-area:brand;justify-self:start;font-size:1.1rem}
+  header.top .brand svg{width:36px;height:36px}
+  header.top .bar>.langgroup{grid-area:lang}
+  header.top .loginbtn{grid-area:login}
+  header.top #lockBtn{grid-area:lock;display:grid!important}
+  header.top #themeBtn{grid-area:theme;display:grid!important}
+  header.top nav.main{grid-area:nav;justify-self:center;margin:0;display:flex}
+  header.top #openAppTop{grid-area:cta;justify-self:end;display:inline-flex!important}
+  header.top .burger{display:none!important}
+}
+/* Large phones / small tablets: one comfortable row */
+@media (min-width:620px) and (max-width:860px){
+  header.top .bar{gap:10px;min-height:70px}
+  header.top .brand{margin-right:auto;font-size:1.08rem}
+  header.top .brand svg{width:35px;height:35px}
+  header.top #lockBtn{display:grid!important}
+  header.top .burger{display:grid!important}
+  header.top #themeBtn{display:none!important}
+}
+@media (min-width:700px) and (max-width:860px){header.top #themeBtn{display:grid!important}}
+/* Phones: elegant two-row header — bigger controls, clear gaps, no overlap */
+@media (max-width:619px){
+  header.top .bar{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"brand brand lock burger" "lang login login login";column-gap:10px;row-gap:10px;min-height:0;padding:10px 0 12px}
+  header.top .brand{grid-area:brand;justify-self:start;font-size:1.06rem;gap:8px}
+  header.top .brand svg{width:34px;height:34px}
+  header.top .bar>.langgroup{grid-area:lang;justify-self:start}
+  header.top .loginbtn{grid-area:login;justify-self:end;width:min(100%,240px);padding:0 16px}
+  header.top #lockBtn{grid-area:lock;display:grid!important}
+  header.top .burger{grid-area:burger;display:grid!important}
+  header.top #themeBtn{display:none!important}
+  header.top nav.main{display:none!important}
+  header.top .drop.open{max-height:min(560px,calc(100dvh - 118px));overflow-y:auto}
+}
+@media (min-width:390px) and (max-width:619px){
+  header.top .bar{grid-template-columns:auto 1fr auto auto auto;grid-template-areas:"brand brand theme lock burger" "lang login login login login"}
+  header.top #themeBtn{grid-area:theme;display:grid!important}
+}
+@media (min-width:430px) and (max-width:619px){header.top .langgroup button{width:44px}}
+@media (max-width:380px){
+  header.top .brand{font-size:1rem;gap:7px}
+  header.top .brand svg{width:32px;height:32px}
+  header.top .langgroup button{width:40px;font-size:.78rem}
+  header.top .loginbtn{padding:0 14px;font-size:.92rem}
+}
+/* Landscape phones: single slim row, burger menu */
+@media (max-height:500px) and (min-width:600px){
+  header.top{--hc-h:42px}
+  header.top .bar{display:flex;gap:6px;min-height:62px;padding:8px 0}
+  header.top .loginbtn{padding:0 14px}
+  header.top .brand{margin-right:auto;font-size:1.04rem}
+  header.top .brand svg{width:33px;height:33px}
+  header.top nav.main{display:none!important}
+  header.top .burger{display:grid!important}
+  header.top #lockBtn,header.top #themeBtn{display:grid!important}
+  header.top #openAppTop{display:none!important}
+  header.top .langgroup button{width:38px;height:33px}
+  header.top .drop.open{max-height:calc(100dvh - 62px);overflow-y:auto}
+}
+@media (prefers-reduced-motion:reduce){header.top .brand svg,header.top .langgroup button,header.top .loginbtn,header.top .iconbtn,header.top nav.main a{transition:none!important;animation:none!important}}
+</style>
 </head>
+
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
