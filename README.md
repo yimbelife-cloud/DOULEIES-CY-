@@ -14,6 +14,7 @@ Recruitment agency for Cyprus — connecting job seekers from around the world w
 
 - `index.html` — the WHOLE site in ONE file, English + Greek. Language toggle EN | ΕΛ switches in place (no reload, form input is kept); `?lang=el` opens Greek, choice is remembered. All Greek translations live in the `I18N_EL` dictionary inside `index.html` — edit copy in one place only.
 - `el.html` — tiny redirect stub: old Greek links (`el.html#apply` etc.) forward to `/?lang=el#apply`.
+- `images/` — 8 illustrative explainer photos (African, Asian and European people in Cyprus), each in `-1600.webp` and `-800.webp` web sizes, used responsively across home, job seekers, companies and prepare pages
 - `og-image.svg` — social share image
 - `robots.txt`, `sitemap.xml` — search-engine files, served from the site root
 - `wrangler.jsonc`, `.assetsignore` — Cloudflare deployment config (not served)
