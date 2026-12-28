@@ -5,14 +5,15 @@ Recruitment agency for Cyprus — connecting job seekers from around the world w
 ## Deployment
 
 - Live: https://lively-hat-a424.youssoufbahguineeyacinediallo.workers.dev/
+- Greek: https://lively-hat-a424.youssoufbahguineeyacinediallo.workers.dev/?lang=el
 - Cloudflare Worker: `lively-hat-a424` (Workers Static Assets, see `wrangler.jsonc`)
 - Connected to this GitHub repo, production branch `main`. Every push to `main` auto-deploys.
 - This is a separate project from YimbeBook.
 
 ## Files
 
-- `index.html` — the whole site in English (single file, hash routing)
-- `el.html` — the whole site in Greek (Ελληνικά), same forms/endpoints; language switcher EN | ΕΛ in the header
+- `index.html` — the WHOLE site in ONE file, English + Greek. Language toggle EN | ΕΛ switches in place (no reload, form input is kept); `?lang=el` opens Greek, choice is remembered. All Greek translations live in the `I18N_EL` dictionary inside `index.html` — edit copy in one place only.
+- `el.html` — tiny redirect stub: old Greek links (`el.html#apply` etc.) forward to `/?lang=el#apply`.
 - `og-image.svg` — social share image
 - `robots.txt`, `sitemap.xml` — search-engine files, served from the site root
 - `wrangler.jsonc`, `.assetsignore` — Cloudflare deployment config (not served)
