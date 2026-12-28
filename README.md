@@ -19,3 +19,6 @@ Recruitment agency for Cyprus — connecting job seekers from around the world w
 - `og-image.svg` — social share image
 - `robots.txt`, `sitemap.xml` — search-engine files, served from the site root
 - `wrangler.jsonc`, `.assetsignore` — Cloudflare deployment config (not served)
+
+## Agency console automation
+Staff console auto-syncs every 60 seconds (manual Refresh + last-synced time + new-item badges), KPI header, Needs-attention queue (stale/duplicate/incomplete/urgent/overdue), smart matching with auto-shortlist top matches, one-click pipeline advance, bulk candidate status, duplicate + profile-completeness flags, WhatsApp/email outreach templates (EN/EL/FR, human sends), search/filter/sort/presets, CSV exports and printable shortlists. Activity feed + status timestamps are kept in private notes/localStorage on the staff device; no new backend tables.
