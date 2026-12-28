@@ -5170,9 +5170,8 @@ function prefillApplyForJob(j){
   set("s_prof", j.title);
   if (j.district && DISTRICT_OPTS.includes(j.district)) set("s_district", j.district);
   if (j.sector) $$('input[name="ssector"]').forEach(x => { if (x.value === j.sector) x.checked = true; });
-  const why = document.getElementById("s_why");
-  const note = applyJobNote(j);
-  if (why && !why.value.includes(note)) why.value = note + (why.value ? "\n" + why.value : "");
+  /* Why Cyprus stays clean for the candidate's own words; the opening
+     reference is attached silently to the payload on submit. */
   const ses = loginSession("candidate");
   if (ses && ses.email) set("s_email", ses.email);
   const banner = document.getElementById("applyJobBanner");
@@ -5189,10 +5188,6 @@ function prefillApplyForJob(j){
   if (form) form.scrollIntoView({block: "start"});
 }
 function clearApplyJob(){
-  if (APPLY_JOB){
-    const why = document.getElementById("s_why");
-    if (why) why.value = why.value.replace(applyJobNote(APPLY_JOB), "").replace(/^\n+/, "");
-  }
   APPLY_JOB = null;
   const banner = document.getElementById("applyJobBanner");
   if (banner){ banner.hidden = true; banner.innerHTML = ""; }
@@ -5869,13 +5864,16 @@ async function submitApply(e){
     if (file.size > 5 * 1024 * 1024) return fail("The CV must be 5 MB or smaller.", "s_cv");
     try{ cv = {name: file.name, data: await fileToBase64(file)}; }catch{ return fail("The CV file could not be read. Please choose it again.", "s_cv"); }
   }
+  const whyText = v("s_why");
+  const jobNote = APPLY_JOB ? applyJobNote(APPLY_JOB) : "";
+  const whyCyprus = jobNote ? (whyText ? whyText + "\n\n" + jobNote : jobNote) : whyText;
   const payload = {
     name: v("s_name"), email: v("s_email"), phone: v("s_phone"), date_of_birth: v("s_dob"), sex: "", gender: "", marital_status: "",
     nationality: v("s_nat"), country_now: v("s_country"), city: v("s_city"), sectors: $$('input[name="ssector"]:checked').map(x => x.value),
     preferred_district: v("s_district"), expected_salary: v("s_salary"), permit_status: v("s_permit"), passport_valid_until: v("s_passport"),
     available_from: v("s_available"), moving_with: v("s_moving"), needs_housing: v("s_housing"), driving_licence: v("s_drv"), education: v("s_edu"),
     field_of_study: v("s_field"), profession: v("s_prof"), experience: v("s_exp"), languages: v("s_lang"), skills: v("s_skills"), link: v("s_link"),
-    hobbies: "", why_cyprus: v("s_why"), docs_ready: $$('input[name="sdoc"]:checked').map(x => x.value), consent: true, hp: $("#s_hp").value, cv
+    hobbies: "", why_cyprus: whyCyprus, docs_ready: $$('input[name="sdoc"]:checked').map(x => x.value), consent: true, hp: $("#s_hp").value, cv
   };
   const btn = $("#applySend"); btn.disabled = true; btn.textContent = "Sending…";
   try{
@@ -5884,6 +5882,7 @@ async function submitApply(e){
     if (!r.ok || !data.ok){ fail(data.error || "We could not send your profile. Please try again.", null); btn.disabled = false; btn.textContent = "Send my profile"; return; }
     $("#applyRef").textContent = formatRef(data.ref); $("#applyMail").textContent = payload.email;
     $("#applyCvNote").hidden = data.cvSaved !== false;
+    clearApplyJob();
     $("#applyForm").hidden = true; $("#applyDone").hidden = false; $("#applyDone").scrollIntoView({block:"start"});
   }catch{
     fail("We could not reach our server. Please check your connection and try again" + (CONFIG.email ? ", or email us at " + CONFIG.email : "") + ".", null);
