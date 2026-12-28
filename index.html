@@ -449,8 +449,9 @@ footer.site h4{color:#fff;letter-spacing:.04em;text-transform:uppercase;font-siz
 </script>
 <style>html.i18n-pending body{visibility:hidden}
 html[lang="el"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
-.langgroup{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
-.langgroup button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:.85rem;min-height:40px;padding:8px 12px;cursor:pointer}
+.langgroup{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
+.langgroup button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:.72rem;min-height:30px;padding:4px 8px;cursor:pointer}
+@media (max-width:560px){.bar{gap:6px}.brand{font-size:.92rem;gap:7px;margin-right:auto}.brand svg{width:29px;height:29px}.iconbtn{width:34px;height:34px}.langgroup button{font-size:.68rem;min-height:28px;padding:3px 7px}}
 .langgroup button[aria-pressed="true"]{background:linear-gradient(120deg,#0b6e79,#1493a4);color:#fff}
 .drop .langgroup,.langgroup.footer{margin:6px 0}
 :root:not([data-theme="dark"]) .langgroup{background:#fff3d9;border-color:rgba(217,130,30,.55)}
