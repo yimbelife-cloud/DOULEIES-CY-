@@ -8,3 +8,10 @@ Recruitment agency for Cyprus — connecting job seekers from around the world w
 - Cloudflare Worker: `lively-hat-a424` (Workers Static Assets, see `wrangler.jsonc`)
 - Connected to this GitHub repo, production branch `main`. Every push to `main` auto-deploys.
 - This is a separate project from YimbeBook.
+
+## Files
+
+- `index.html` — the whole site (single file, hash routing)
+- `og-image.svg` — social share image
+- `robots.txt`, `sitemap.xml` — search-engine files, served from the site root
+- `wrangler.jsonc`, `.assetsignore` — Cloudflare deployment config (not served)

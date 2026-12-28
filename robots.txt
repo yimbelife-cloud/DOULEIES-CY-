@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lively-hat-a424.youssoufbahguineeyacinediallo.workers.dev/sitemap.xml
