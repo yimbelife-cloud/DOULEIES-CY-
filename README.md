@@ -96,3 +96,8 @@ Owner chose "Keep Labé free local answers only" (no Anthropic API key). Labé n
 
 ### Opening editor: plain fixed overlay, no native dialog (2026-12-29)
 Owner iPhone in-app browser still showed editor ghosting (content duplicated offset left, shaking) after the opaque-dialog fix — native `<dialog>` compositing is the suspect. `#openingDlg` is now a plain fixed full-screen overlay `<div hidden>` (role=dialog, aria-modal): opaque solid background, single scroll container (the overlay itself, overscroll contained, safe-area padding, 880px centered column on desktop), static header row with Close, actions static at the end (no sticky bar), and no `::backdrop`, backdrop-filter, transform, animation, filter, will-change or shadows anywhere inside the editor. Open/close is a `hidden` toggle with body scroll lock (`dlg-lock`), Escape closes, focus moves to Close on open and restores on close; template flow (Others last), perks, save/publish, `OPENING_EDITOR_OPEN` flag and marquee/refresh pauses are unchanged. Other dialogs untouched. If a phone still shows the old editor, close and reopen the link fresh (device-cached copy); `_headers` serves HTML `no-cache`.
+
+## Optimization sweep (2026-12-29)
+- Supabase preconnect + hero image preload; jobs hero lazy (hidden route); dead CSS classes removed (jobhero-bg/jobref/jobtop/langswitch/ostickybar/scene/table-wrap).
+- Per-route meta descriptions; dynamic JobPosting JSON-LD from published openings.
+- Buttons explicit type=button; Permissions-Policy header added.
