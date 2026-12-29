@@ -519,6 +519,41 @@ footer.site h4{color:#fff;letter-spacing:.04em;text-transform:uppercase;font-siz
 .ostickybar{position:sticky;top:-18px;z-index:5;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;background:var(--card);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
 .osec{scroll-margin-top:64px}
 .osec>h3{margin:16px 0 8px;font-size:1rem;color:var(--teal)}
+
+/* Opening editor responsive/stability round 2 (2026-12-29): root overflow guards.
+   Diagnosis: 100vw dialog + wide grid/flex children let content exceed the
+   visual viewport on phones/tablets, so vertical scroll also shifted sideways. */
+html,body{overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+#openingDlg{width:min(880px,calc(100% - 24px));max-width:min(880px,calc(100% - 24px));min-width:0;overflow:clip;overscroll-behavior:contain}
+#openingDlg,#openingDlg *,#openingDlg *::before,#openingDlg *::after{box-sizing:border-box}
+#openingDlg .in{width:100%;max-width:100%;min-width:0;overflow-x:clip;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:auto}
+#openingDlg form,#openingDlg section,#openingDlg .field,#openingDlg .aggrid2,#openingDlg .tplgrid,#openingDlg .perkgrid,#openingDlg .oanchors,#openingDlg .otplbar,#openingDlg details{max-width:100%;min-width:0}
+#openingDlg .aggrid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#openingDlg .aggrid2>*{min-width:0}
+#openingDlg input,#openingDlg select,#openingDlg textarea{width:100%;max-width:100%;min-width:0}
+#openingDlg .tplgrid{display:flex;flex-wrap:wrap;overflow-x:clip}
+#openingDlg .tplgrid button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center}
+#openingDlg .oanchors{display:flex;flex-wrap:wrap;max-width:100%;overflow-x:clip}
+#openingDlg .oanchors button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#openingDlg .perkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#openingDlg .perkgrid label{display:flex;align-items:center;min-width:0;height:100%;overflow:hidden}
+#openingDlg .perkgrid label span{min-width:0;overflow-wrap:anywhere;word-break:normal;line-height:1.25;font-size:clamp(.86rem,2.8vw,.95rem)}
+#openingDlg .actions{box-shadow:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#openingDlg .actions .btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#openingDlg :where(div,section,form,label,button,input,select,textarea,summary){animation:none!important;transition:none!important}
+@media (max-width:700px){
+ #openingDlg{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0}
+ #openingDlg .aggrid2{grid-template-columns:minmax(0,1fr)}
+ #openingDlg .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:339px){
+ #openingDlg .perkgrid{grid-template-columns:minmax(0,1fr)}
+ #openingDlg .in{padding-left:14px;padding-right:14px}
+}
+@media (min-width:701px) and (max-width:1024px){
+ #openingDlg{width:min(880px,calc(100% - 32px));max-width:min(880px,calc(100% - 32px))}
+}
 </style>
 <script>/* Language boot: one main file, EN + EL. ?lang= wins, then saved choice. */
 (function(){try{var p=new URLSearchParams(location.search).get("lang");var s=localStorage.getItem("douleies-lang");var l=(p==="el"||p==="fr"||p==="en")?p:((s==="el"||s==="fr")?s:"en");document.documentElement.lang=l;document.documentElement.dataset.lang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},1800);}}catch(e){}})();
@@ -6052,18 +6087,18 @@ function openOpeningEditor(existing, prefill){
     <h2 id="openingTitle">${existing ? "Edit opening" : "New opening"}</h2>
     <p class="small muted" style="margin-top:0">Visible to candidates only. Leave the display name empty to keep the company anonymous — candidates then see “Employer in” plus the district.</p>
     ${v("source_request_id") ? `<p class="warnbox" role="note"><strong>Post in under a minute: title, district, publish.</strong> <span>From a company request — company name stays hidden. Check the title and district, then Save &amp; publish.</span></p>` : `<p class="small muted"><strong>Post in under a minute: title, district, publish.</strong></p>`}
-    <div id="oTplBar" class="otplbar" hidden><span>Template: <strong id="oTplName"></strong></span><button type="button" id="oTplChange">Change template</button></div>
-    <div id="oTplWrap">
-    <p class="small" style="margin:10px 0 2px"><strong>Quick templates — tap a position and we fill the details for you</strong></p>
-    <p class="small muted" style="margin:0">Start typing a job title — e.g. Cleaner — and the description, requirements and perks fill in automatically. You only edit.</p>
-    <div class="tplgrid" role="group" aria-label="Job templates">${JOB_TEMPLATES.map(t => `<button type="button" data-tpl="${esc(t[0])}" aria-pressed="false">${esc(t[0])}</button>`).join("")}</div>
-    </div>
     <nav class="oanchors" aria-label="Opening editor sections">
       <button type="button" data-osec="oSecDetails">Details</button>
       <button type="button" data-osec="oSecDesc">Description</button>
       <button type="button" data-osec="oSecReq">Requirements &amp; perks</button>
       <button type="button" data-osec="oSecPublish">Publish</button>
     </nav>
+    <div id="oTplBar" class="otplbar" hidden><span>Template: <strong id="oTplName"></strong></span><button type="button" id="oTplChange">Change template</button></div>
+    <div id="oTplWrap">
+    <p class="small" style="margin:10px 0 2px"><strong>Quick templates — tap a position and we fill the details for you</strong></p>
+    <p class="small muted" style="margin:0">Start typing a job title — e.g. Cleaner — and the description, requirements and perks fill in automatically. You only edit.</p>
+    <div class="tplgrid" role="group" aria-label="Job templates">${JOB_TEMPLATES.map(t => `<button type="button" data-tpl="${esc(t[0])}" aria-pressed="false">${esc(t[0])}</button>`).join("")}</div>
+    </div>
     <form id="openingForm" novalidate>
       <input type="hidden" id="o_source" value="${esc(v("source_request_id"))}">
       <datalist id="o_titles">${JOB_TEMPLATES.map(t => `<option value="${esc(t[0])}">`).join("")}</datalist>
