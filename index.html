@@ -1296,6 +1296,34 @@ body.opening-editor-open .marquee .track{will-change:auto}
  #openingDlg .actions .btn{width:100%}
  #openingDlg .aggrid2{grid-template-columns:1fr}
 }
+/* ===== Dialog ghosting fix (2026-12-29): fully opaque dialogs + body scroll lock =====
+   Diagnosis: translucent dialog/backdrop layers let the console page show
+   through and scroll independently behind the editor, reading as double
+   rendering shaking left-right. Every dialog surface is now solid, the
+   backdrop is a solid dark overlay with no blur, and html/body scroll is
+   locked (dlg-lock class) while any dialog is open. This layer is last so
+   it beats the older 100vw / blur rules above. */
+html.dlg-lock,body.dlg-lock{overflow:hidden!important;overscroll-behavior:none}
+.dlg,.labe-panel,#openingDlg{background:#eaf6f0!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.dlg .in,#openingDlg .in{background:#eaf6f0!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-theme="dark"] .dlg,:root[data-theme="dark"] .labe-panel,:root[data-theme="dark"] #openingDlg,
+:root[data-theme="dark"] .dlg .in,:root[data-theme="dark"] #openingDlg .in{background:#0e2030!important}
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .dlg,:root:not([data-theme="light"]) .labe-panel,:root:not([data-theme="light"]) #openingDlg,
+ :root:not([data-theme="light"]) .dlg .in,:root:not([data-theme="light"]) #openingDlg .in{background:#0e2030!important}
+}
+.dlg::backdrop,#openingDlg::backdrop{background:#07121c!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#openingDlg{width:min(880px,calc(100% - 24px))!important;max-width:min(880px,calc(100% - 24px))!important;max-height:calc(100dvh - 24px);overflow:clip;overscroll-behavior:contain}
+#openingDlg .in{max-height:calc(100dvh - 24px);overflow-x:clip;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#openingDlg .actions{background:#eaf6f0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-theme="dark"] #openingDlg .actions{background:#0e2030!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #openingDlg .actions{background:#0e2030!important}}
+.tip{background:#fdf0d5;opacity:1}
+:root[data-theme="dark"] .tip{background:#0e2030}
+@media (max-width:700px){
+ #openingDlg{width:100%!important;max-width:100%!important;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+ #openingDlg .in{height:100dvh;max-height:100dvh}
+}
 </style>
 </head>
 
@@ -2881,7 +2909,19 @@ function score(c, r){
   s -= 10 * bad.length;
   return {score: Math.max(0, Math.min(100, s)), ok, bad: bad.map(x => x)};
 }
-function closeDlg(id){ document.getElementById(id).close(); }
+/* Body scroll lock while any dialog is open: the page behind must never
+   scroll independently under a dialog (ghosting / shaking). */
+function syncDialogScrollLock(){
+  const anyOpen = !!document.querySelector("dialog.dlg[open]");
+  document.documentElement.classList.toggle("dlg-lock", anyOpen);
+  document.body.classList.toggle("dlg-lock", anyOpen);
+  return anyOpen;
+}
+if (typeof MutationObserver !== "undefined"){
+  new MutationObserver(syncDialogScrollLock)
+    .observe(document.documentElement, {subtree:true, attributes:true, attributeFilter:["open"]});
+}
+function closeDlg(id){ const d = document.getElementById(id); if (d && d.open) d.close(); syncDialogScrollLock(); }
 function copyShort(reqId){
   const r = S.requests.find(x => x.id === reqId); if (!r) return;
   const rows = (r.shortlist||[]).map(id => S.candidates.find(c => c.id === id)).filter(Boolean).map(c => `${formatRef(stageRef(c.id))}, ${c.name}, ${ageOf(c.prof?.dob) ?? "age n/a"}, ${c.prof?.nat||""}, ${c.prof?.prof||""}, ${c.prof?.edu||""}, ${c.prof?.exp||""}, ${c.prof?.lang||""}`);
@@ -5994,6 +6034,10 @@ function setOpeningEditorOpen(on){
   OPENING_EDITOR_OPEN = !!on;
   window.__douleiesOpeningEditorOpen = OPENING_EDITOR_OPEN;
   document.body.classList.toggle("opening-editor-open", OPENING_EDITOR_OPEN);
+  if (OPENING_EDITOR_OPEN){
+    document.documentElement.classList.add("dlg-lock");
+    document.body.classList.add("dlg-lock");
+  } else if (typeof syncDialogScrollLock === "function") syncDialogScrollLock();
   if (typeof MARQ !== "undefined"){ MARQ.paused = OPENING_EDITOR_OPEN; MARQ.last = 0; }
 }
 window.__douleiesOpeningEditorOpen = false;
