@@ -101,3 +101,6 @@ Owner iPhone in-app browser still showed editor ghosting (content duplicated off
 - Supabase preconnect + hero image preload; jobs hero lazy (hidden route); dead CSS classes removed (jobhero-bg/jobref/jobtop/langswitch/ostickybar/scene/table-wrap).
 - Per-route meta descriptions; dynamic JobPosting JSON-LD from published openings.
 - Buttons explicit type=button; Permissions-Policy header added.
+
+### Smart auto-hide header (2026-12-29)
+Owner screenshot: the sticky header banner (logo/lock/menu/languages/Log in) blocked content while scrolling. Header now slides up out of view when scrolling down past ~120px (`transform:translateY(-110%)`, smooth transition, `pointer-events:none` + delayed `visibility:hidden` while hidden) and slides back on any meaningful scroll up (>8px direction threshold, rAF-throttled passive listener) or near the top (≤120px). It stays visible while the mobile menu is open, focus is inside the header, or the opening-editor overlay is open; route (hash) changes re-show it. Sticky layout space is retained so hiding causes no content jump, and anchor scroll-margins are unchanged. Reduced-motion: instant show/hide. Works all devices/dark mode; no new strings (I18N parity unchanged).

@@ -1326,6 +1326,15 @@ html.dlg-lock,body.dlg-lock{overflow:hidden!important;overscroll-behavior:none}
  #openingDlg .actions{display:grid;grid-template-columns:1fr 1fr}
  #openingDlg .actions .btn{width:100%}
 }
+
+/* Smart auto-hide header (2026-12-29): slides away scrolling down so content
+   is fully visible, slides back scrolling up / at top. Sticky space is kept,
+   so hiding causes no layout jump; anchor scroll-margins unchanged. */
+header.top{transition:transform .35s ease,box-shadow .3s,border-color .3s,visibility 0s}
+header.top.header-hidden{transform:translateY(-110%);pointer-events:none;visibility:hidden;transition:transform .35s ease,box-shadow .3s,border-color .3s,visibility 0s linear .35s}
+@media (prefers-reduced-motion:reduce){
+ header.top,header.top.header-hidden{transition:none}
+}
 </style>
 </head>
 
@@ -6458,10 +6467,49 @@ loadAgencySettings();
 
 <script>
 /* Bright design v2: header shadow + scroll reveal (reduced-motion safe) */
+/* Smart auto-hide header: hide scrolling down past 120px, show scrolling up
+   or at top. Stays visible while mobile menu open, focus is inside header,
+   or the opening-editor overlay is open. rAF-throttled, direction threshold
+   avoids jitter; reduced-motion handled in CSS (instant). */
 (function(){
   var top=document.querySelector("header.top");
-  function onScroll(){ if(top) top.classList.toggle("scrolled", window.scrollY>8); }
-  addEventListener("scroll",onScroll,{passive:true}); onScroll();
+  var lastY=Math.max(0,window.scrollY||0), anchorY=lastY, ticking=false;
+  function headerLocked(){
+    if(!top) return true;
+    var drop=document.getElementById("drop");
+    if(drop && drop.classList.contains("open")) return true;
+    if(top.contains(document.activeElement)) return true;
+    if(window.__douleiesOpeningEditorOpen) return true;
+    if(document.body && document.body.classList.contains("opening-editor-open")) return true;
+    var dlg=document.getElementById("openingDlg");
+    if(dlg && !dlg.hidden) return true;
+    return false;
+  }
+  function showHeader(){ if(top) top.classList.remove("header-hidden"); }
+  function applyScroll(){
+    ticking=false;
+    if(!top) return;
+    var y=Math.max(0,window.scrollY||0);
+    top.classList.toggle("scrolled", y>8);
+    if(y<=120 || headerLocked()){ showHeader(); anchorY=y; lastY=y; return; }
+    var delta=y-anchorY;
+    if(delta>8){ top.classList.add("header-hidden"); anchorY=y; }
+    else if(delta<-8){ showHeader(); anchorY=y; }
+    lastY=y;
+  }
+  function onScroll(){
+    if(ticking) return;
+    ticking=true;
+    if(window.requestAnimationFrame) window.requestAnimationFrame(applyScroll);
+    else applyScroll();
+  }
+  addEventListener("scroll",onScroll,{passive:true});
+  addEventListener("hashchange",function(){ showHeader(); anchorY=Math.max(0,window.scrollY||0); });
+  if(top) top.addEventListener("focusin",showHeader);
+  document.addEventListener("click",function(e){
+    if(e.target && e.target.closest && e.target.closest("#burger")) showHeader();
+  },true);
+  applyScroll();
   if(matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.12,rootMargin:"0px 0px -6% 0px"});
   function arm(){
