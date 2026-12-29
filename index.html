@@ -1266,7 +1266,6 @@ html.dcy-splashing{overflow:hidden}
 
 /* Opening editor stability + roomy presentation (2026-12-29): no blur, no entrance animation, single sticky bottom bar, full-screen sheet on phones. */
 #openingDlg{width:min(880px,calc(100vw - 24px));max-width:880px;max-height:calc(100dvh - 24px);animation:none!important;transform:none!important}
-#openingDlg::backdrop{background:rgba(7,18,28,.62);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #openingDlg .in{padding:26px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;font-size:16px;line-height:1.5;animation:none!important;transform:none!important}
 #openingDlg h2{font-size:1.55rem;margin-bottom:8px}
 #openingDlg .small{font-size:.95rem}
@@ -1305,7 +1304,7 @@ html.dlg-lock,body.dlg-lock{overflow:hidden!important;overscroll-behavior:none}
 .dlg .in,#openingDlg .in{background:#eaf6f0!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 :root[data-theme="dark"] .dlg,:root[data-theme="dark"] .labe-panel,:root[data-theme="dark"] #openingDlg,
 :root[data-theme="dark"] .dlg .in,:root[data-theme="dark"] #openingDlg .in{background:#0e2030!important}
-.dlg::backdrop,#openingDlg::backdrop{background:#07121c!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.dlg::backdrop{background:#07121c!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #openingDlg{width:min(880px,calc(100% - 24px))!important;max-width:min(880px,calc(100% - 24px))!important;max-height:calc(100dvh - 24px);overflow:clip;overscroll-behavior:contain}
 #openingDlg .in{max-height:calc(100dvh - 24px);overflow-x:clip;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #openingDlg .actions{background:#eaf6f0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -1316,6 +1315,29 @@ html.dlg-lock,body.dlg-lock{overflow:hidden!important;overscroll-behavior:none}
 @media (max-width:700px){
  #openingDlg{width:100%!important;max-width:100%!important;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
  #openingDlg .in{height:100dvh;max-height:100dvh}
+}
+
+/* ===== Opening editor: plain fixed overlay (2026-12-29) =====
+   Native <dialog> compositing ghosted/shook in the iPhone in-app browser
+   (content duplicated offset left). The editor is now a plain fixed
+   full-screen overlay div: opaque solid background, single scroll
+   container, static header/actions, no backdrop, no blur, no transform/
+   animation/filter/will-change, no shadows, no sticky elements inside. */
+#openingDlg{position:fixed!important;inset:0!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:0!important;z-index:80;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#eaf6f0!important;opacity:1!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
+#openingDlg[hidden]{display:none!important}
+:root[data-theme="dark"] #openingDlg{background:#0e2030!important}
+#openingDlg .in{width:100%;max-width:880px;margin:0 auto;min-height:100%;box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));overflow:visible!important;max-height:none!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
+#openingDlg *,#openingDlg *::before,#openingDlg *::after{box-shadow:none!important;text-shadow:none!important;transform:none!important;animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
+#openingDlg .ohead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+#openingDlg .ohead h2{margin:0}
+#openingDlg .ohead .btn{flex:none;min-height:48px}
+#openingDlg .actions{position:static!important;bottom:auto!important;z-index:auto!important;background:transparent!important;border-top:1px solid var(--line);padding:16px 0 4px;margin:18px 0 0}
+:root[data-theme="dark"] #openingDlg .actions{background:transparent!important}
+#openingDlg .osec{scroll-margin-top:12px}
+@media (max-width:700px){
+ #openingDlg .in{padding-left:14px;padding-right:14px}
+ #openingDlg .actions{display:grid;grid-template-columns:1fr 1fr}
+ #openingDlg .actions .btn{width:100%}
 }
 </style>
 </head>
@@ -2097,7 +2119,7 @@ html.dlg-lock,body.dlg-lock{overflow:hidden!important;overscroll-behavior:none}
 <dialog class="dlg" id="mfaDlg" aria-labelledby="mfaTitle"><div class="in" id="mfaBody"></div></dialog>
 <dialog class="dlg" id="reqDlg" aria-labelledby="reqTitle"><div class="in" id="reqBody"></div></dialog>
 <dialog class="dlg" id="jobDlg" aria-labelledby="jobTitle"><div class="in" id="jobBody"></div></dialog>
-<dialog class="dlg" id="openingDlg" aria-labelledby="openingTitle"><div class="in" id="openingBody"></div></dialog>
+<div class="editor-overlay" id="openingDlg" role="dialog" aria-modal="true" aria-labelledby="openingTitle" hidden><div class="in" id="openingBody"></div></div>
 <dialog class="dlg" id="confirmDlg" aria-labelledby="confTitle"><div class="in" id="confBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="fx"></div>
@@ -2912,7 +2934,7 @@ if (typeof MutationObserver !== "undefined"){
   new MutationObserver(syncDialogScrollLock)
     .observe(document.documentElement, {subtree:true, attributes:true, attributeFilter:["open"]});
 }
-function closeDlg(id){ const d = document.getElementById(id); if (d && d.open) d.close(); syncDialogScrollLock(); }
+function closeDlg(id){ if (id === "openingDlg"){ closeOpeningEditor(); return; } const d = document.getElementById(id); if (d && d.open) d.close(); syncDialogScrollLock(); }
 function copyShort(reqId){
   const r = S.requests.find(x => x.id === reqId); if (!r) return;
   const rows = (r.shortlist||[]).map(id => S.candidates.find(c => c.id === id)).filter(Boolean).map(c => `${formatRef(stageRef(c.id))}, ${c.name}, ${ageOf(c.prof?.dob) ?? "age n/a"}, ${c.prof?.nat||""}, ${c.prof?.prof||""}, ${c.prof?.edu||""}, ${c.prof?.exp||""}, ${c.prof?.lang||""}`);
@@ -6020,7 +6042,7 @@ function openingCard(j){
 }
 let OPENING_EDIT = null; let OPENING_TPL = "";
 let OPENING_EDITOR_OPEN = false;
-function openingEditorIsOpen(){ const d = document.getElementById("openingDlg"); return !!(OPENING_EDITOR_OPEN || (d && d.open)); }
+function openingEditorIsOpen(){ const d = document.getElementById("openingDlg"); return !!(OPENING_EDITOR_OPEN || (d && !d.hidden)); }
 function setOpeningEditorOpen(on){
   OPENING_EDITOR_OPEN = !!on;
   window.__douleiesOpeningEditorOpen = OPENING_EDITOR_OPEN;
@@ -6032,6 +6054,27 @@ function setOpeningEditorOpen(on){
   if (typeof MARQ !== "undefined"){ MARQ.paused = OPENING_EDITOR_OPEN; MARQ.last = 0; }
 }
 window.__douleiesOpeningEditorOpen = false;
+let OPENING_PREV_FOCUS = null;
+function showOpeningEditor(){
+  const d = document.getElementById("openingDlg"); if (!d) return;
+  if (d.hidden) OPENING_PREV_FOCUS = document.activeElement;
+  d.hidden = false;
+  d.scrollTop = 0;
+  setOpeningEditorOpen(true);
+  const closeBtn = document.getElementById("openingCloseBtn");
+  if (closeBtn) closeBtn.focus({preventScroll:true});
+}
+function closeOpeningEditor(){
+  const d = document.getElementById("openingDlg"); if (!d || d.hidden) return;
+  d.hidden = true;
+  setOpeningEditorOpen(false);
+  if (agencyOn) renderAgency();
+  if (OPENING_PREV_FOCUS && OPENING_PREV_FOCUS.focus) OPENING_PREV_FOCUS.focus({preventScroll:true});
+  OPENING_PREV_FOCUS = null;
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && openingEditorIsOpen()) closeOpeningEditor();
+});
 function openingPerkKeys(){
   return $$('input[name="o_perk"]:checked').map(x => x.value);
 }
@@ -6068,13 +6111,13 @@ function expandTemplateGrid(){
   const bar = document.getElementById("oTplBar");
   if (wrap) wrap.hidden = false;
   if (bar) bar.hidden = true;
-  if (wrap) wrap.scrollIntoView({behavior:"smooth", block:"start"});
+  if (wrap) wrap.scrollIntoView({behavior:"auto", block:"start"});
   const sel = document.querySelector('[data-tpl].sel') || document.querySelector("[data-tpl]");
   if (sel) setTimeout(() => sel.focus({preventScroll:true}), 350);
 }
 function goOpeningSection(secId, focusId){
   const sec = document.getElementById(secId);
-  if (sec) sec.scrollIntoView({behavior:"smooth", block:"start"});
+  if (sec) sec.scrollIntoView({behavior:"auto", block:"start"});
   if (focusId) setTimeout(() => {
     const el = document.getElementById(focusId);
     if (el) el.focus({preventScroll:true});
@@ -6119,7 +6162,7 @@ function openOpeningEditor(existing, prefill){
   const opts = (items, cur) => items.map(x => `<option value="${esc(x)}" ${cur === x ? "selected" : ""}>${esc(x)}</option>`).join("");
   const perkKeys = perksFromText(v("perks"));
   document.getElementById("openingBody").innerHTML = `
-    <h2 id="openingTitle">${existing ? "Edit opening" : "New opening"}</h2>
+    <div class="ohead"><h2 id="openingTitle">${existing ? "Edit opening" : "New opening"}</h2><button type="button" class="btn btn-ghost" id="openingCloseBtn">Close</button></div>
     <p class="small muted" style="margin-top:0">Visible to candidates only. Leave the display name empty to keep the company anonymous — candidates then see “Employer in” plus the district.</p>
     ${v("source_request_id") ? `<p class="warnbox" role="note"><strong>Post in under a minute: title, district, publish.</strong> <span>From a company request — company name stays hidden. Check the title and district, then Save &amp; publish.</span></p>` : `<p class="small muted"><strong>Post in under a minute: title, district, publish.</strong></p>`}
     <nav class="oanchors" aria-label="Opening editor sections">
@@ -6179,16 +6222,8 @@ function openOpeningEditor(existing, prefill){
         <button type="button" class="btn btn-primary" id="openingPublishBtn">Save &amp; publish</button>
       </div></section>
     </form>`;
-  const d = document.getElementById("openingDlg");
-  setOpeningEditorOpen(true);
-  if (!d.dataset.stabilityBound){
-    d.dataset.stabilityBound = "1";
-    d.addEventListener("close", () => {
-      setOpeningEditorOpen(false);
-      if (agencyOn) renderAgency();
-    });
-  }
-  if (!d.open) d.showModal();
+  showOpeningEditor();
+  document.getElementById("openingCloseBtn").onclick = closeOpeningEditor;
   enhanceMonthInput(document.getElementById("o_start"));
   document.getElementById("openingForm").onsubmit = (e) => { e.preventDefault(); saveOpening(); };
   document.getElementById("openingPublishBtn").onclick = () => saveOpening("published");
@@ -6245,7 +6280,7 @@ async function saveOpening(statusOverride){
       OPENING_I18N_COLS.forEach(k => delete stripped[k]);
       await write(stripped);
     }
-    document.getElementById("openingDlg").close();
+    closeOpeningEditor();
     logAct(`Opening ${payload.title} saved (${payload.status})`);
     await agencyWrite(async () => {}, "Opening saved.");
   }catch(e){ document.getElementById("oErr").textContent = friendly(e); }
